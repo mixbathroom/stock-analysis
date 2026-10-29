@@ -105,7 +105,7 @@ details summary{cursor:pointer;color:var(--muted)}
 <div class="wrap">
   <header>
     <div class="topbar">
-      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 1.8 · 22 ต.ค. 2569">v1.8</span></h1>
+      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 1.9 · 29 ต.ค. 2569">v1.9</span></h1>
       <button class="gear" id="gearBtn" aria-label="ตั้งค่าการจับคู่รหัส Beger และราคาทุน" title="ตั้งค่าการจับคู่รหัส Beger และราคาทุน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot" id="gearDot" hidden></span></button>
     </div>
   </header>
@@ -418,33 +418,38 @@ function finishFile(f){
 
 /* ---------- file intake ---------- */
 function readFiles(list){
-  var arr=Array.prototype.slice.call(list);if(!arr.length)return;
+  var arr=Array.prototype.slice.call(list||[]);if(!arr.length){$('fileMsg').className='msg err';$('fileMsg').textContent='ไม่พบไฟล์ ถ้าลากมาจากอีเมลหรือ LINE ให้บันทึกไฟล์ลงเครื่องก่อน แล้วลากจากโฟลเดอร์';return}
   if(typeof XLSX==='undefined'){$('fileMsg').className='msg err';$('fileMsg').textContent='โหลดตัวอ่าน Excel ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า';return}
   $('fileMsg').className='msg';$('fileMsg').textContent='กำลังอ่าน '+arr.length+' ไฟล์…';
   var errs=[],done=0;
+  function finish(){
+    if(++done<arr.length)return;
+    var ok=arr.length-errs.length;
+    $('fileMsg').className=errs.length?'msg err':'msg';
+    $('fileMsg').textContent=(ok?'อ่านสำเร็จ '+ok+' ไฟล์':'')+(errs.length?(ok?' · ':'')+errs.join(' · '):'');
+    if(ok){applyMap();refreshAll();saveStore()}
+  }
   arr.forEach(function(file){
     var fr=new FileReader();
     fr.onload=function(){
       setTimeout(function(){
         try{
           var res=parseWorkbook(XLSX,new Uint8Array(fr.result));
-          if(!res){errs.push(file.name+' : ไม่รู้จักรูปแบบไฟล์นี้')}
+          if(!res){errs.push(file.name+' : ไม่รู้จักรูปแบบไฟล์นี้ (หัวคอลัมน์ไม่ตรงกับไฟล์ DoHome / HomeHub / Home One / Home Shop ที่เคยใช้)')}
           else{
             files=files.filter(function(f){return !f.sample});
             files=files.filter(function(f){return f.chain!==res.chain});   // ไฟล์ใหม่ของห้างเดิม แทนที่ข้อมูลเก่า
-            var date=res.date||fileDateGuess(file);
+            var fnDate=dateFromName(file.name),date=res.date||fnDate||fileDateGuess(file);
             res.recs.forEach(function(r){if(!r.date)r.date=date});
-            files.push(finishFile({id:++uid,fname:file.name,chain:res.chain,date:date,dateFromFile:!!res.date,recs:res.recs,savedAt:Date.now()}));
+            files.push(finishFile({id:++uid,fname:file.name,chain:res.chain,date:date,dateFromFile:!!(res.date||fnDate),recs:res.recs,savedAt:Date.now()}));
           }
-        }catch(e){errs.push(file.name+' : '+e.message)}
-        if(++done===arr.length){
-          $('fileMsg').className=errs.length?'msg err':'msg';
-          $('fileMsg').textContent=errs.length?errs.join(' · '):'อ่านครบ '+arr.length+' ไฟล์';
-          applyMap();refreshAll();saveStore();
-        }
+        }catch(e){errs.push(file.name+' : อ่านไม่สำเร็จ ('+e.message+')')}
+        finish();
       },10);
     };
-    fr.readAsArrayBuffer(file);
+    // อ่านไฟล์ไม่ได้ (เช่น ไฟล์ยังซิงก์จาก OneDrive/Drive ไม่เสร็จ หรือถูกเปิดล็อกอยู่ใน Excel) ต้องแจ้ง ไม่ใช่ค้าง
+    fr.onerror=function(){errs.push(file.name+' : เบราว์เซอร์เปิดไฟล์ไม่ได้ ลองปิดไฟล์ใน Excel หรือบันทึกไฟล์ลงเครื่อง (เช่น Downloads) แล้วอัปโหลดใหม่');finish()};
+    try{fr.readAsArrayBuffer(file)}catch(e){fr.onerror()}
   });
 }
 /* ---------- เก็บข้อมูลล่าสุดไว้ในเบราว์เซอร์ (IndexedDB) เปิดครั้งต่อไปแสดงทันที ---------- */
@@ -470,6 +475,8 @@ function loadStore(){
   }).catch(function(){return false});
 }
 function fmtStamp(t){var d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
+// วันที่จากชื่อไฟล์ เช่น รายงานสต็อกAll29-10-2026_29-10-2026_DH.xlsx → 2026-10-29
+function dateFromName(n){var m=String(n).match(/(\d{1,2})[-.](\d{1,2})[-.](\d{4})/);if(!m)return '';var y=+m[3];if(y>2400)y-=543;return y+'-'+pad2(+m[2])+'-'+pad2(+m[1])}
 function fileDateGuess(file){var d=new Date(file.lastModified||Date.now());return fmtDate(d)}
 
 function renderFiles(){
