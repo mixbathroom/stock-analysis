@@ -54,6 +54,9 @@ label.drop input{position:absolute;opacity:0;width:1px;height:1px}
 .chip i{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--c)}
 .chip.toggle{cursor:pointer;padding:4px 11px 4px 5px}
 .chip.toggle[aria-pressed="false"]{opacity:.45}
+.chip.toggle{user-select:none;-webkit-user-select:none}
+.chip.toggle[data-all][aria-pressed="true"],.chip.toggle[data-sel]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.chip-hint{font-size:.75rem;color:var(--muted)}
 .c-DH{--c:var(--dh)}.c-HH{--c:var(--hh)}.c-HO{--c:var(--ho)}.c-HS{--c:var(--hs)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
@@ -733,8 +736,27 @@ function currentView(){
 
 function renderChips(){
   var present={};files.forEach(function(f){present[f.chain]=1});
-  $('chainChips').innerHTML=Object.keys(CHAINS).filter(function(c){return present[c]}).map(function(c){return '<button class="chip toggle c-'+c+'" aria-pressed="'+state.chains[c]+'" data-ch="'+c+'"><i></i>'+c+' · '+CHAINS[c].name+'</button>'}).join('');
-  $('chainChips').querySelectorAll('[data-ch]').forEach(function(b){b.addEventListener('click',function(){var c=b.getAttribute('data-ch');state.chains[c]=!state.chains[c];state.page=0;renderChips();renderBranches();renderTable()})});
+  var keys=Object.keys(CHAINS).filter(function(c){return present[c]});
+  var allOn=keys.every(function(c){return state.chains[c]});
+  var tip='คลิก = ดูเฉพาะห้างนี้ · Shift+คลิก = เพิ่ม/เอาออกทีละห้าง';
+  $('chainChips').innerHTML='<button class="chip toggle" aria-pressed="'+allOn+'" data-all="1" style="padding-left:11px">ทุกห้าง</button>'+
+    keys.map(function(c){return '<button class="chip toggle c-'+c+'" aria-pressed="'+state.chains[c]+'"'+(!allOn&&state.chains[c]?' data-sel="1"':'')+' data-ch="'+c+'" title="'+tip+'"><i></i>'+c+' · '+CHAINS[c].name+'</button>'}).join('')+
+    '<span class="chip-hint">Shift+คลิก เพื่อเลือกหลายห้าง</span>';
+  function apply(){state.page=0;renderChips();renderBranches();renderTable()}
+  $('chainChips').querySelector('[data-all]').addEventListener('click',function(){keys.forEach(function(c){state.chains[c]=true});apply()});
+  $('chainChips').querySelectorAll('[data-ch]').forEach(function(b){
+    b.addEventListener('mousedown',function(e){if(e.shiftKey)e.preventDefault()}); // กันไม่ให้ Shift+คลิก ไปลากเลือกข้อความ
+    b.addEventListener('click',function(e){
+      var c=b.getAttribute('data-ch');
+      if(e.shiftKey||e.ctrlKey||e.metaKey){
+        if(allOn){keys.forEach(function(k){state.chains[k]=false});state.chains[c]=true}   // จากโหมดทุกห้าง เริ่มนับจากห้างนี้
+        else{state.chains[c]=!state.chains[c];
+          if(!keys.some(function(k){return state.chains[k]}))keys.forEach(function(k){state.chains[k]=true})} // เอาออกหมด = กลับเป็นทุกห้าง
+      }else{
+        var solo=!allOn&&state.chains[c]&&keys.filter(function(k){return state.chains[k]}).length===1;
+        keys.forEach(function(k){state.chains[k]=solo?true:(k===c)});   // คลิกห้างเดิมซ้ำ = กลับเป็นทุกห้าง
+      }
+      apply()})});
 }
 function renderBranches(){
   var cur=$('fBranch').value,seen={},opts=['<option value="">ทุกสาขา</option>'];
