@@ -108,7 +108,7 @@ details summary{cursor:pointer;color:var(--muted)}
 <div class="wrap">
   <header>
     <div class="topbar">
-      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 2.1 · 1 ม.ค. 2570">v2.1</span></h1>
+      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 2.2 · 1 ม.ค. 2570">v2.2</span></h1>
       <button class="gear" id="gearBtn" aria-label="ตั้งค่าการจับคู่รหัส Beger และราคาทุน" title="ตั้งค่าการจับคู่รหัส Beger และราคาทุน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot" id="gearDot" hidden></span></button>
     </div>
   </header>
@@ -132,8 +132,8 @@ details summary{cursor:pointer;color:var(--muted)}
       <div class="msg" id="setSum" hidden>ใช้ Master และราคาทุนในตัวอยู่ ไม่ต้องตั้งค่าเพิ่ม</div>
       <div class="label">เชื่อมต่อ Google Drive</div>
       <p class="msg" style="margin:0">ดึงไฟล์สต็อกล่าสุดของแต่ละห้างจากโฟลเดอร์ใน Drive ผ่าน Apps Script (ไฟล์ <b>drive_sync.gs</b>) โดยเลือกไฟล์ที่วันที่ในชื่อไฟล์ใหม่ที่สุด URL และรหัสลับเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ได้ฝังอยู่ในหน้าเว็บ</p>
-      <input type="text" id="gsUrl" placeholder="URL ของ Apps Script (ลงท้ายด้วย /exec)" autocomplete="off" style="width:100%">
-      <input type="password" id="gsKey" placeholder="รหัสลับ (KEY) ที่ตั้งไว้ในสคริปต์" autocomplete="off" style="width:100%">
+      <input type="text" id="gsUrl" name="gs-endpoint" placeholder="URL ของ Apps Script (ลงท้ายด้วย /exec)" autocomplete="off" data-lpignore="true" data-1p-ignore style="width:100%">
+      <input type="password" id="gsKey" name="gs-secret" placeholder="รหัสลับ (KEY) ที่ตั้งไว้ในสคริปต์" autocomplete="new-password" data-lpignore="true" data-1p-ignore style="width:100%">
       <label class="chk"><input type="checkbox" id="gsAuto" checked>ดึงข้อมูลล่าสุดอัตโนมัติทุกครั้งที่เปิดแอป</label>
       <div class="row"><button class="primary" id="gsSave">บันทึกและดึงข้อมูลตอนนี้</button><button id="gsClear">ลบการเชื่อมต่อ</button></div>
       <div id="gsMsg" class="msg" role="status"></div>
@@ -172,7 +172,7 @@ details summary{cursor:pointer;color:var(--muted)}
     <div class="kpis" id="kpis"></div>
     <div class="row" id="filters">
       <div class="row" id="chainChips"></div>
-      <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="ค้นหาสินค้า: Article, ITEM ID, ชื่อสินค้า หรือสาขา"></label>
+      <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" name="stock-search" autocomplete="off" data-lpignore="true" placeholder="ค้นหาสินค้า: Article, ITEM ID, ชื่อสินค้า หรือสาขา"></label>
       <select id="fBranch" aria-label="สาขา"><option value="">ทุกสาขา</option></select>
       <select id="fType" aria-label="ประเภทสาขา DoHome" hidden><option value="">DH ทุกประเภทสาขา</option></select>
     </div>
@@ -1021,6 +1021,8 @@ function gsInit(){
   if(GS.url&&GS.key&&GS.auto)gsSync(false);
 }
 
+/* กันเบราว์เซอร์เติมช่องค้นหาเอง */
+(function(){var q=document.getElementById('q');if(!q)return;var clr=function(){if(/^https?:\/\//i.test(q.value)){q.value=''}};setTimeout(clr,300);setTimeout(clr,1200);window.addEventListener('pageshow',function(){setTimeout(clr,300)})})();
 /* ---------- wiring ---------- */
 var drop=$('drop');
 ['dragenter','dragover'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add('over')})});
