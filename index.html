@@ -11,6 +11,7 @@
 <script>(function(){try{if(!localStorage.getItem('gsKey')){localStorage.setItem('gsKey','HEIraswDQaW3goO9STH5hgKRMYsO');localStorage.setItem('gsUrl','https://script.google.com/macros/s/AKfycbymg3Dgk4sHpbDf6Zes9SmvgyBWGum1VsNhK08hdILEVL_WKp6o4iD0UP3O2VjWluFrgg/exec');localStorage.setItem('gsAuto','1')}if(!localStorage.getItem('gsUrl'))localStorage.setItem('gsUrl','https://script.google.com/macros/s/AKfycbymg3Dgk4sHpbDf6Zes9SmvgyBWGum1VsNhK08hdILEVL_WKp6o4iD0UP3O2VjWluFrgg/exec')}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <style>
 /* Layout: one working column — files in, settings, then the long table; chain = paint-chip swatch */
 :root{
@@ -143,6 +144,28 @@ td.zero{color:var(--muted)}
 .colpick{display:flex;flex-wrap:wrap;gap:6px 14px}
 details summary{cursor:pointer;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v2.6: หน้าแรกการ์ดรายห้าง + ตัวกรองกลุ่มสินค้า */
+.seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 16px;background:var(--surface);color:var(--fg)}
+.seg button+button{border-left:1px solid var(--line)}.seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.topbar{justify-content:flex-start;flex-wrap:wrap;align-items:center}.topbar h1{margin-right:auto}
+.syncchip{max-width:min(460px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px}
+.filesbox{display:flex;flex-direction:column;gap:10px}
+.home{display:flex;flex-direction:column;gap:12px}
+.home-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.home-total{margin-left:auto;font-size:.95rem}.home-total b{font-size:1.6rem;font-weight:700}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.hcard{--c:var(--accent);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hc-top{display:flex;align-items:center;gap:8px;font-size:1rem}.hc-code{font-weight:700;font-size:.78rem;color:var(--bg);background:var(--c);border-radius:7px;padding:2px 8px}
+.hc-val{font-size:2.3rem;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.hc-bar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}.hc-bar i{display:block;height:100%;background:var(--c)}
+.hc-sh{font-size:.85rem;color:var(--muted)}
+.hc-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.85rem;color:var(--muted)}.hc-row:first-of-type{border-top:1px solid var(--line);padding-top:8px}
+.hc-row b{font-size:1.35rem;color:var(--fg);font-variant-numeric:tabular-nums}.hc-row b small{font-size:.8rem;font-weight:500;color:var(--muted)}.hc-row b.ok{color:var(--ok)}.hc-row b.warn{color:var(--warn)}
+.ms{position:relative}.ms>summary{list-style:none;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.ms>summary::-webkit-details-marker{display:none}.ms>summary::after{content:"▾";color:var(--muted)}.ms[data-on]>summary{border-color:var(--accent);background:var(--accent-soft)}
+.ms-body{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:280px;max-width:min(420px,90vw);max-height:340px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ms-body .chk{align-items:flex-start}.ms-body .cnt{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:10px}
 </style>
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
@@ -158,13 +181,18 @@ details summary{cursor:pointer;color:var(--muted)}
 <div class="wrap">
   <header>
     <div class="topbar">
-      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 2.5 · 1 ม.ค. 2570">v2.5</span></h1>
-      <button class="gear" id="gearBtn" aria-label="ตั้งค่าการจับคู่รหัส Beger และราคาทุน" title="ตั้งค่าการจับคู่รหัส Beger และราคาทุน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot" id="gearDot" hidden></span></button>
+      <h1>วิเคราะห์สต็อกสินค้า <span class="ver" title="เวอร์ชัน 2.6 · 1 ม.ค. 2570">v2.6</span></h1>
+      <span class="syncchip" id="syncChip" role="status" hidden></span><button class="gear" id="btnRefresh" type="button" aria-label="ดึงข้อมูลล่าสุดจาก Google Drive" title="ดึงข้อมูลล่าสุดจาก Google Drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></button><button class="gear" id="btnTheme" type="button" aria-label="สลับธีมหน้าจอ" title="ธีมหน้าจอ"></button><button class="gear" id="gearBtn" aria-label="ตั้งค่าการจับคู่รหัส Beger และราคาทุน" title="ตั้งค่าการจับคู่รหัส Beger และราคาทุน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot" id="gearDot" hidden></span></button>
     </div>
   </header>
 
-    <section class="panel" aria-labelledby="h-files">
-      <h2 id="h-files">1. ไฟล์สต็อกจากห้าง</h2>
+    
+
+    <div class="overlay" id="settings" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <div class="drawer-head"><h2 id="setTitle">ตั้งค่า</h2><button id="setClose" aria-label="ปิด">ปิด</button></div>
+      <div class="msg" id="setSum" hidden>ใช้ Master และราคาทุนในตัวอยู่ ไม่ต้องตั้งค่าเพิ่ม</div>
+      <div class="filesbox"><div class="label">ไฟล์สต็อกจากห้าง (อัปโหลดเองได้)</div>
       <label class="drop" id="drop">
         <b>ลากไฟล์มาวาง หรือคลิกเพื่อเลือก</b>
         <span class="msg">.xlsx / .xls เลือกได้หลายไฟล์พร้อมกัน</span>
@@ -174,14 +202,13 @@ details summary{cursor:pointer;color:var(--muted)}
       <div class="row" id="gsRow" hidden><button id="gsPull">ดึงข้อมูลล่าสุดจาก Google Drive</button></div>
       <div class="files" id="fileList"></div>
       <div class="msg" id="storeMsg"></div>
-    </section>
-
-    <div class="overlay" id="settings" hidden>
-    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-      <div class="drawer-head"><h2 id="setTitle">ตั้งค่า</h2><button id="setClose" aria-label="ปิด">ปิด</button></div>
-      <div class="msg" id="setSum" hidden>ใช้ Master และราคาทุนในตัวอยู่ ไม่ต้องตั้งค่าเพิ่ม</div>
+    </div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;width:100%">
+      <div class="label">ธีมหน้าจอ</div>
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="ธีมหน้าจอ"><button type="button" role="radio" data-theme-set="auto">อัตโนมัติ</button><button type="button" role="radio" data-theme-set="light">โหมดสว่าง</button><button type="button" role="radio" data-theme-set="dark">โหมดมืด</button></div>
+      <div class="msg" style="margin:0">อัตโนมัติ = ตามการตั้งค่าของเครื่อง (มือถือ / คอมพิวเตอร์)</div>
       <div class="label">เชื่อมต่อ Google Drive</div>
-      <p class="msg" style="margin:0">ดึงไฟล์สต็อกล่าสุดของแต่ละห้างจากโฟลเดอร์ใน Drive ผ่าน Apps Script (ไฟล์ <b>drive_sync.gs</b>) โดยเลือกไฟล์ที่วันที่ในชื่อไฟล์ใหม่ที่สุด URL และรหัสลับเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ได้ฝังอยู่ในหน้าเว็บ</p>
+      <p class="msg" style="margin:0">ดึงไฟล์สต็อกล่าสุดของแต่ละห้างจากโฟลเดอร์ใน Drive ผ่าน Apps Script (ไฟล์ <b>drive_sync.gs</b>) โดยเลือกไฟล์ที่วันที่ในชื่อไฟล์ใหม่ที่สุด ค่าเริ่มต้นของ URL และรหัสฝังมาในแอปแล้ว จึงดึงข้อมูลได้ทันทีโดยไม่ต้องกรอก แก้ได้ที่ช่องด้านล่างถ้าเปลี่ยนสคริปต์</p>
       <input type="text" id="gsUrl" name="gs-endpoint" placeholder="URL ของ Apps Script (ลงท้ายด้วย /exec)" autocomplete="off" data-lpignore="true" data-1p-ignore style="width:100%">
       <input type="password" id="gsKey" name="gs-secret" placeholder="รหัสลับ (KEY) ที่ตั้งไว้ในสคริปต์" autocomplete="new-password" data-lpignore="true" data-1p-ignore style="width:100%">
       <label class="chk"><input type="checkbox" id="gsAuto" checked>ดึงข้อมูลล่าสุดอัตโนมัติทุกครั้งที่เปิดแอป</label>
@@ -214,9 +241,14 @@ details summary{cursor:pointer;color:var(--muted)}
     </div>
     </div>
 
+  <section class="home" id="home" aria-labelledby="h-home" hidden>
+    <div class="home-head"><h2 id="h-home">มูลค่าสต็อกแต่ละห้าง</h2><span class="msg">ราคาทุน Exvat · เฉพาะที่มีราคาทุน · เปลี่ยนตามตัวกรองด้านล่าง</span><div class="home-total" id="homeTotal"></div></div>
+    <div class="home-grid" id="homeGrid"></div>
+  </section>
+
   <section class="panel" aria-labelledby="h-out">
     <div class="row" style="justify-content:space-between">
-      <h2 id="h-out">2. ผลลัพธ์</h2>
+      <h2 id="h-out">ผลลัพธ์</h2>
       <div class="row">
         <button class="primary" id="btnXlsx">ดาวน์โหลด Excel</button>
         <button id="btnCsv">ดาวน์โหลด CSV</button>
@@ -240,6 +272,8 @@ details summary{cursor:pointer;color:var(--muted)}
       <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" name="stock-search" autocomplete="off" data-lpignore="true" placeholder="ค้นหาสินค้า: Article, ITEM ID, ชื่อสินค้า หรือสาขา"></label>
       <select id="fBranch" aria-label="สาขา"><option value="">ทุกสาขา</option></select>
       <select id="fType" aria-label="ประเภทสาขา DoHome" hidden><option value="">DH ทุกประเภทสาขา</option></select>
+      <details class="ms" id="msGroup"><summary>กลุ่มสินค้า (PROH)</summary><div class="ms-body" id="msGroupBody"></div></details>
+      <details class="ms" id="msSub"><summary>Sub-brand</summary><div class="ms-body" id="msSubBody"></div></details>
     </div>
     <div class="row">
       <label class="chk"><input type="checkbox" id="optZero" checked>ตัดแถวที่สต็อกรวม = 0 ออก</label>
@@ -257,7 +291,7 @@ details summary{cursor:pointer;color:var(--muted)}
     <div class="tablewrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div class="pager"><span id="pageInfo"></span><button id="prev">ก่อนหน้า</button><button id="next">ถัดไป</button></div>
     <details><summary>คำอธิบายคอลัมน์</summary>
-      <p class="msg">ห้าง = รหัสย่อ DH / HH / HO / HS · วันที่สต็อก = วันที่ที่อ่านได้จากไฟล์ (แก้ได้ที่การ์ดไฟล์ด้านบน) · สต็อก = สต็อกคงเหลือ · สต็อกรวม = สต็อก + คลังโชว์ (มีเฉพาะ DoHome ห้างอื่นเท่ากับสต็อก) · Article ถึง DESCR_TH มาจาก Master เบเยอร์ · ราคาทุน Exvat มาจากไฟล์ราคาทุน กลุ่มคอลัมน์ของห้างนั้น · มูลค่าทุนรวม = ราคาทุน × สต็อกรวม (ถ้าห้างนับเป็น มล. จะแปลงเป็นจำนวนกระป๋องจากคอลัมน์ ปริมาณ ให้อัตโนมัติ ส่วนแม่สี DoHome ที่นับเป็นช็อต ต้องใส่ขนาด 1 ช็อตก่อน) · สถานะสินค้า = สถานะการขายของห้าง · สถานะเคลื่อนไหว = Non Move / ปกติ ของ Home One และ CLASS ของ Home Shop · ลงขาย = N เมื่อ Home One แสดง “-” สำหรับสาขานั้น · ไฟล์ DoHome / HomeHub ไม่มีคอลัมน์ยี่ห้อ จึงถือเป็น BEGER ทั้งหมด (เป็นรายงานเฉพาะสินค้าเบเยอร์) ส่วน Home One / Home Shop ใช้ยี่ห้อตามไฟล์</p>
+      <p class="msg">ห้าง = รหัสย่อ DH / HH / HO / HS · วันที่สต็อก = วันที่ที่อ่านได้จากไฟล์ (แก้ได้ที่การ์ดไฟล์ใน ⚙️ ตั้งค่า) · สต็อก = สต็อกคงเหลือ · สต็อกรวม = สต็อก + คลังโชว์ (มีเฉพาะ DoHome ห้างอื่นเท่ากับสต็อก) · Article ถึง DESCR_TH มาจาก Master เบเยอร์ · ราคาทุน Exvat มาจากไฟล์ราคาทุน กลุ่มคอลัมน์ของห้างนั้น · มูลค่าทุนรวม = ราคาทุน × สต็อกรวม (ถ้าห้างนับเป็น มล. จะแปลงเป็นจำนวนกระป๋องจากคอลัมน์ ปริมาณ ให้อัตโนมัติ ส่วนแม่สี DoHome ที่นับเป็นช็อต ต้องใส่ขนาด 1 ช็อตก่อน) · สถานะสินค้า = สถานะการขายของห้าง · สถานะเคลื่อนไหว = Non Move / ปกติ ของ Home One และ CLASS ของ Home Shop · ลงขาย = N เมื่อ Home One แสดง “-” สำหรับสาขานั้น · ไฟล์ DoHome / HomeHub ไม่มีคอลัมน์ยี่ห้อ จึงถือเป็น BEGER ทั้งหมด (เป็นรายงานเฉพาะสินค้าเบเยอร์) ส่วน Home One / Home Shop ใช้ยี่ห้อตามไฟล์</p>
     </details>
   </section>
 </div>
@@ -819,10 +853,74 @@ function masterStats(){
 /* ---------- filtering & views ---------- */
 function allRecs(){var a=[];files.forEach(function(f){if(state.chains[f.chain])a=a.concat(f.recs)});return a}
 function isTint(r){return /COLORANT/i.test(r.begerSub||'')||/แม่สี(ผสม|สำหรับเครื่อง)|แม่สี\s*BEGER\s*#?\d/i.test(r.name||'')}
-function filtered(cov){
+
+/* ---------- v2.6: กลุ่มสินค้า (PROH) / Sub-brand + หน้าแรกรายห้าง ---------- */
+var MS={group:{},sub:{},opts:{group:[],sub:[]}},msBusy=false;
+function anyKey(o){for(var k in o)return true;return false}
+function gval(r){return r.begerGroup||'(ยังจับคู่ไม่ได้)'}
+function sval(r){return r.begerSub||'(ยังจับคู่ไม่ได้)'}
+function msBuild(key,getter,det,body,label){
+  var sg=MS.group,ss=MS.sub,tot={};MS.group={};MS.sub={};
+  try{filtered(true,true).forEach(function(r){var v=getter(r);tot[v]=(tot[v]||0)+(r.qty||0)})}finally{MS.group=sg;MS.sub=ss}
+  Object.keys(MS[key]).forEach(function(k){if(!(k in tot))tot[k]=0});
+  var names=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]||(a>b?1:-1)});
+  MS.opts[key]=names;
+  $(body).innerHTML='<div class="row"><button type="button" data-msclr="'+key+'">ล้างที่เลือก</button><span class="msg">ตัวเลขท้ายชื่อ = สต็อกรวม (ชิ้น)</span></div>'+names.map(function(n,i){
+    return '<label class="chk"><input type="checkbox" data-ms="'+key+'" data-i="'+i+'"'+(MS[key][n]?' checked':'')+'><span>'+esc(n)+'</span><span class="cnt">'+fmt(tot[n],0)+'</span></label>'}).join('');
+  msLabel(key,det,label);
+}
+function msLabel(key,det,label){var n=Object.keys(MS[key]).length,d=$(det);d.querySelector('summary').textContent=label+(n?' ('+n+')':'');if(n)d.setAttribute('data-on','');else d.removeAttribute('data-on')}
+function renderMSAll(){
+  msBuild('group',gval,'msGroup','msGroupBody','กลุ่มสินค้า (PROH)');
+  msBuild('sub',sval,'msSub','msSubBody','Sub-brand');
+}
+function m2(n){return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function thDate(s){var m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');if(!m)return s||'';var mo=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return (+m[3])+' '+mo[+m[2]-1]+' '+(+m[1]+543)}
+function renderHome(){
+  var el=$('home');
+  if(!files.length||files.every(function(f){return f.sample})){el.hidden=true;return}
+  var rows=filtered(true,true),by={},tv=0;
+  rows.forEach(function(r){var a=by[r.chain]||(by[r.chain]={v:0,u:0,den:0,ok:0,br:{},it:{},date:r.date}),q=r.qty||0;
+    a.u+=q;a.v+=r.costValue||0;a.br[r.branch]=1;a.it[r.begerCode||r.code]=1;if(!r.cancelled){a.den+=q;if(r.costValue!=null)a.ok+=q}});
+  var keys=Object.keys(CHAINS).filter(function(c){return by[c]});
+  keys.forEach(function(c){tv+=by[c].v});
+  el.hidden=false;
+  $('homeTotal').innerHTML='รวมทุกห้าง <b>'+m2(tv/1e6)+'</b> ล้านบาท';
+  $('homeGrid').innerHTML=keys.length?keys.map(function(c){var a=by[c],sh=tv?a.v/tv*100:0,pc=a.den?a.ok/a.den*100:0;
+    return '<div class="hcard" style="--c:var(--'+c.toLowerCase()+')"><div class="hc-top"><span class="hc-code">'+c+'</span><b>'+esc(CHAINS[c].name)+'</b></div>'
+    +'<div><div class="hc-val">'+m2(a.v/1e6)+'</div><div class="msg">ล้านบาท · มูลค่าทุน</div></div>'
+    +'<div class="hc-bar" role="img" aria-label="สัดส่วน '+sh.toFixed(1)+'%"><i style="width:'+sh.toFixed(2)+'%"></i></div><div class="hc-sh">'+sh.toFixed(1)+'% ของมูลค่ารวม</div>'
+    +'<div class="hc-row"><span>สต็อกทั้งหมด</span><b>'+fmt(a.u,0)+' <small>ชิ้น</small></b></div>'
+    +'<div class="hc-row"><span>จับคู่ราคาทุนได้</span><b class="'+(a.ok>=a.den?'ok':'warn')+'">'+pctTxt(a.ok,a.den)+'</b></div>'
+    +'<div class="msg">'+Object.keys(a.br).length+' สาขา · '+Object.keys(a.it).length+' รายการ</div><div class="msg">สต็อก ณ '+esc(thDate(a.date))+'</div></div>'}).join('')
+    :'<div class="msg">ไม่มีแถวที่ตรงกับตัวกรอง</div>';
+}
+var THEME_ICON={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+ light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
+var THEME_TXT={auto:'อัตโนมัติ',light:'โหมดสว่าง',dark:'โหมดมืด'};
+function getTheme(){var t='auto';try{t=localStorage.getItem('theme')||'auto'}catch(e){}return t==='light'||t==='dark'?t:'auto'}
+function setTheme(t){try{if(t==='auto')localStorage.removeItem('theme');else localStorage.setItem('theme',t)}catch(e){}
+  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);paintTheme()}
+function paintTheme(){var t=getTheme(),b=$('btnTheme');b.innerHTML=THEME_ICON[t];b.title='ธีมหน้าจอ: '+THEME_TXT[t]+' (กดเพื่อสลับ)';b.setAttribute('aria-label','ธีมหน้าจอ: '+THEME_TXT[t]+' กดเพื่อสลับ');
+  document.querySelectorAll('[data-theme-set]').forEach(function(x){x.setAttribute('aria-checked',x.getAttribute('data-theme-set')===t?'true':'false')})}
+function homeInit(){
+  paintTheme();$('btnTheme').addEventListener('click',function(){var o=['auto','light','dark'];setTheme(o[(o.indexOf(getTheme())+1)%3])});
+  document.querySelectorAll('[data-theme-set]').forEach(function(x){x.addEventListener('click',function(){setTheme(x.getAttribute('data-theme-set'))})});
+  var fm=$('fileMsg'),chip=$('syncChip');
+  function sync(){var t=(fm.textContent||'').trim();chip.textContent=t;chip.title=t;chip.hidden=!t}
+  new MutationObserver(sync).observe(fm,{childList:true,characterData:true,subtree:true});sync();
+  $('btnRefresh').addEventListener('click',function(){$('gsPull').click()});
+  document.addEventListener('change',function(ev){var t=ev.target;if(!t||!t.getAttribute)return;var key=t.getAttribute('data-ms');if(!key)return;
+    var nm=MS.opts[key][+t.getAttribute('data-i')];if(t.checked)MS[key][nm]=1;else delete MS[key][nm];
+    msLabel(key,key==='group'?'msGroup':'msSub',key==='group'?'กลุ่มสินค้า (PROH)':'Sub-brand');state.page=0;msBusy=true;try{renderTable()}finally{msBusy=false}});
+  document.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.getAttribute)return;var key=t.getAttribute('data-msclr');if(!key)return;
+    MS[key]={};renderMSAll();state.page=0;renderTable()});
+}
+function filtered(cov,allCh){
   var q=$('q').value.trim().toLowerCase(),br=$('fBranch').value,tp=$('fType').value,z=$('optZero').checked,bg=$('optBeger').checked,cr=$('optCarried').checked,um=$('optUnm').checked,nc=$('optNoCost').checked,nt=$('optNoTint').checked;
   var out=[];
-  files.forEach(function(f){if(!state.chains[f.chain])return;
+  files.forEach(function(f){if(!allCh&&!state.chains[f.chain])return;
     for(var i=0;i<f.recs.length;i++){var r=f.recs[i];
       if(z&&!r.qty)continue;
       if(nt&&isTint(r))continue;
@@ -831,7 +929,9 @@ function filtered(cov){
       if(!cov){if(um&&r.begerCode)continue;if(nc&&(r.costValue!=null||r.cancelled))continue}
       if(br&&(r.chain+'|'+r.branch)!==br)continue;
       if(tp&&r.chain==='DH'&&r.branchType!==tp)continue;
-      if(q&&(r.code+' '+r.name+' '+r.branch+' '+r.branchCode+' '+(r.begerCode||'')+' '+(r.begerName||'')+' '+(r.begerSub||'')+' '+(r.begerGroup||'')).toLowerCase().indexOf(q)<0)continue;
+      if(anyKey(MS.group)&&!MS.group[gval(r)])continue;
+      if(anyKey(MS.sub)&&!MS.sub[sval(r)])continue;
+      if(q&&(r.code+' '+r.name+' '+r.branch+' '+r.branchCode+' '+(r.begerCode||'')+' '+(r.begerName||'')+' '+(r.begerSub||'')+' '+(r.begerGroup||'')+' '+(r.begerSize||'')+' '+(r.mL4||'')).toLowerCase().indexOf(q)<0)continue;
       out.push(r);
     }});
   return out;
@@ -917,9 +1017,9 @@ function renderTable(){
   $('prev').disabled=state.page===0;$('next').disabled=state.page>=pages-1;
   $('tbl').tHead.querySelectorAll('th').forEach(function(th){var go=function(){var k=th.getAttribute('data-k');state.sort=state.sort&&state.sort[0]===k?[k,-state.sort[1]]:[k,1];renderTable()};th.addEventListener('click',go);th.addEventListener('keydown',function(e){if(e.key==='Enter')go()})});
   if(state.view==='long')renderKpis(rows);else renderKpis(filtered());
-  renderCov();
+  renderCov();renderHome();if(!msBusy)renderMSAll();
 }
-function refreshAll(keepPage){if(!keepPage)state.page=0;renderFiles();renderChips();renderBranches();renderTable();masterStats()}
+function refreshAll(keepPage){if(!keepPage)state.page=0;renderFiles();renderChips();renderBranches();renderMSAll();renderTable();masterStats()}
 
 /* ---------- export ---------- */
 var BORDER={style:'thin',color:{rgb:'000000'}},BOX={top:BORDER,bottom:BORDER,left:BORDER,right:BORDER};
@@ -1239,6 +1339,6 @@ $('next').addEventListener('click',function(){state.page++;renderTable()});
 
 if(COSTDB)setCost(COSTDB,'ราคาทุน Beger ทุกห้าง (ไฟล์ในตัว)');if(BUILTIN)useBuiltin();files=sampleFiles();applyMap();refreshAll();
 loadStore().then(function(ok){if(ok){applyMap();refreshAll();
-  $('fileMsg').className='msg';$('fileMsg').textContent='แสดงข้อมูลล่าสุดที่อัปโหลดไว้ ถ้ามีไฟล์ใหม่ วางทับได้เลย ระบบจะแทนที่เฉพาะห้างนั้น'}}).then(function(){gsInit();gateInit()});
+  $('fileMsg').className='msg';$('fileMsg').textContent='แสดงข้อมูลล่าสุดที่อัปโหลดไว้ ถ้ามีไฟล์ใหม่ วางทับได้เลย ระบบจะแทนที่เฉพาะห้างนั้น'}}).then(function(){gsInit();gateInit();homeInit()});
 })();
 </script>

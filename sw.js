@@ -1,5 +1,5 @@
 /* Service worker: ให้ติดตั้งเป็นแอปและเปิดได้แม้ออฟไลน์ (ข้อมูลที่ดึงไว้อยู่ในเบราว์เซอร์อยู่แล้ว) */
-var VER='stock-v2.5',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+var VER='stock-v2.6',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(VER).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
 });
